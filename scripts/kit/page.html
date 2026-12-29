@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;background:#000}canvas{display:block}</style>
+<script type=importmap>{"imports":{"three":"/kit/three.module.min.js","kit":"/kit/kit.js","globe":"/kit/globe.js"}}</script>
+<script type=module>
+import {THREE,scene,camera3} from 'kit';
+const q=new URLSearchParams(location.search),W=+q.get('w'),H=+q.get('h'),aa=q.get('aa')!=='0';
+const r=new THREE.WebGLRenderer({antialias:aa,preserveDrawingBuffer:true,powerPreference:'high-performance'}); r.setPixelRatio(1); r.setSize(W,H); r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap; r.toneMapping=THREE.NoToneMapping; document.body.append(r.domElement);
+try{ const s=await import('/scene.js'); camera3.aspect=W/H;
+  window.shot=(t,k=.92)=>{s.update(t); r.render(scene,camera3); return r.domElement.toDataURL('image/jpeg',k)};
+  window.shotBatch=(ts,k=.94)=>ts.map(t=>window.shot(t,k));
+  window.pts=t=>{const P=s.points?s.points(t):{},o={}; if(!Object.keys(P).length)return o; s.update(t); camera3.updateMatrixWorld(); for(const k in P){const v=new THREE.Vector3(...P[k]).project(camera3); o[k]=[Math.round((v.x+1)*5400)/10,Math.round((1-v.y)*9600)/10]} return o};
+  window.info=()=>({calls:r.info.render.calls,tris:r.info.render.triangles}); window.DUR=s.DUR; window.ready=true;
+}catch(e){ window.fail=String(e&&e.stack||e) }
+</script>
